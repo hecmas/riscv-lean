@@ -2,6 +2,15 @@
 
 Hand-polished, bitblastable semantics for RISC-V (RV64) in Lean 4, proven equivalent to the auto-generated authoritative semantics of the [Sail RISC-V model](https://github.com/opencompl/sail-riscv-lean).
 
+> [!NOTE]
+> This branch, `zisk-lean-4.36`, ports riscv-lean to Lean 4.36 and to the Sail model of
+> [sail-riscv-zisk-lean](https://github.com/hecmas/sail-riscv-zisk-lean), for the formal
+> verification of ZisK ([pil-lean](https://github.com/hecmas/pil-lean)). That model comes from a
+> newer Sail, which emits one `execute_Make_instruction_X` per group of instructions instead of one
+> `execute_CLAUSE` per instruction, and runs them in a free monad of effects instead of a state
+> monad (`RISCV/FreeM.lean`). The equivalence theorems are restated accordingly; the few that need
+> a state (`utype_eq`, `zicond_rtype_eq`) are left out until there is an interpreter of the effects.
+
 ## Supported Extensions
 
 | Extension | Description | Status |

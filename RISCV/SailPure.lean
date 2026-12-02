@@ -2,7 +2,7 @@ import LeanRV64D.Defs
 import LeanRV64D
 
 open LeanRV64D.Functions
-open LeanRV64D.Defs
+open LeanRV64D
 
 /-!
   Monad-free Sail-style specification
@@ -114,7 +114,7 @@ def div (rs2_val : BitVec 64) (rs1_val : BitVec 64) (is_unsigned : Bool) : BitVe
   let quotient : Int := if ((rs2_int == 0) : Bool) then (Neg.neg 1)
                   else (Int.tdiv rs1_int rs2_int)
   let quotient : Int :=
-    if (((LeanRV64D.Functions.not is_unsigned) && (quotient ≥b (2 ^i (LeanRV64D.Functions.xlen -i 1)))) : Bool)
+    if (((LeanRV64D.not is_unsigned) && (quotient ≥b (2 ^i (LeanRV64D.Functions.xlen -i 1)))) : Bool)
       then (Neg.neg (2 ^i (LeanRV64D.Functions.xlen -i 1)))
     else quotient
   to_bits_truncate (l := 64) quotient
@@ -126,7 +126,7 @@ def divw (rs2_val : BitVec 64) (rs1_val : BitVec 64) (is_unsigned : Bool) : BitV
   let rs2_int : Int := if is_unsigned then BitVec.toNat rs2_val32 else BitVec.toInt rs2_val32
   let quotient : Int := if ((rs2_int == 0) : Bool) then (Neg.neg 1) else (Int.tdiv rs1_int rs2_int)
   let quotient : Int :=
-    if (((LeanRV64D.Functions.not is_unsigned) && (quotient ≥b (2 ^i 31))) : Bool)
+    if (((LeanRV64D.not is_unsigned) && (quotient ≥b (2 ^i 31))) : Bool)
       then (Neg.neg (2 ^i 31))
     else quotient
   sign_extend (m := 64) (to_bits_truncate (l := 32) quotient)

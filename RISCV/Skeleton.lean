@@ -1,6 +1,7 @@
 import LeanRV64D
+import RISCV.FreeM
 open LeanRV64D.Functions
-open LeanRV64D.Defs
+open LeanRV64D
 
 /-!
   # Skeletons
@@ -56,3 +57,8 @@ def skeleton_utype_lui  (imm : BitVec 20) (rd : regidx)
   let result := execute_func imm 0#64
   wX_bits rd result
   pure RETIRE_SUCCESS
+
+/-- The model's `SailME.run` is Sail's `PreSailME.run`, which the lemmas of `RISCV.FreeM` are
+  about. -/
+@[simp] theorem LeanRV64D.SailME.run_eq {α : Type} (m : SailME α α) :
+    SailME.run m = Sail.ArchSem.PreSail.PreSailME.run m := rfl

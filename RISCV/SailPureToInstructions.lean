@@ -1,7 +1,7 @@
 import RISCV.SailPure
 import RISCV.Instructions
 import RISCV.ForLean
-import LeanRV64D.Defs
+import LeanRV64D
 
 /-!
   Proofs of the equivalence between monad-free Sail specifications and bitvec-only semantics for
@@ -11,7 +11,7 @@ import LeanRV64D.Defs
 
 namespace RV64
 
-open LeanRV64D.Defs
+open LeanRV64D LeanRV64D.Functions
 
 /-- Sail's `BitVec`-by-`Int` right shift agrees with the `Nat` right shift on nonnegative casts. -/
 private theorem bv_shiftRight_intCast {w : Nat} (x : BitVec w) (m : Nat) :
@@ -320,7 +320,7 @@ theorem mulw_eq (rs2_val : BitVec 64) (rs1_val : BitVec 64) :
 theorem div_eq (rs2_val : BitVec 64) (rs1_val : BitVec 64) :
     SailRV64.div rs1_val rs2_val False = div rs1_val rs2_val := by
   simp only [SailRV64.div, LeanRV64D.Functions.to_bits_truncate, Sail.get_slice_int, Nat.reduceAdd,
-    LeanRV64D.Functions.not, decide_false, Bool.not_false, Bool.false_eq_true, reduceIte,
+    LeanRV64D.not, decide_false, Bool.not_false, Bool.false_eq_true, reduceIte,
     beq_iff_eq, Int.reduceNeg, LeanRV64D.Functions.xlen, Int.cast_ofNat_Int, Int.reduceSub,
     ge_iff_le, Bool.true_and, decide_eq_true_eq, div]
   rw [BitVec.extractLsb'_ofInt_eq_ofInt (by omega)]
@@ -348,7 +348,7 @@ theorem div_eq (rs2_val : BitVec 64) (rs1_val : BitVec 64) :
 theorem divw_eq (rs2_val : BitVec 64) (rs1_val : BitVec 64) :
     SailRV64.divw rs1_val rs2_val False = divw rs1_val rs2_val := by
   simp only [SailRV64.divw, LeanRV64D.Functions.to_bits_truncate, Sail.get_slice_int, Nat.reduceAdd,
-    LeanRV64D.Functions.not, decide_false, Bool.not_false, Bool.false_eq_true, reduceIte,
+    LeanRV64D.not, decide_false, Bool.not_false, Bool.false_eq_true, reduceIte,
     beq_iff_eq, Int.reduceNeg, ge_iff_le, Bool.true_and, decide_eq_true_eq, divw,
     LeanRV64D.Functions.sign_extend, Sail.BitVec.extractLsb, Sail.BitVec.signExtend]
   rw [BitVec.extractLsb'_ofInt_eq_ofInt (by omega)]
@@ -379,7 +379,7 @@ theorem divw_eq (rs2_val : BitVec 64) (rs1_val : BitVec 64) :
 theorem divu_eq (rs2_val : BitVec 64) (rs1_val : BitVec 64) :
     SailRV64.div rs1_val rs2_val True = divu rs1_val rs2_val := by
   simp only [SailRV64.div, LeanRV64D.Functions.to_bits_truncate, Sail.get_slice_int, Nat.reduceAdd,
-    LeanRV64D.Functions.not, decide_true, Bool.not_true, ↓reduceIte, beq_iff_eq,
+    LeanRV64D.not, decide_true, Bool.not_true, ↓reduceIte, beq_iff_eq,
     Int.natCast_eq_zero, LeanRV64D.Functions.xlen, ge_iff_le, Bool.false_and, Bool.false_eq_true,
     divu, BitVec.ofNat_eq_ofNat, BitVec.udiv_eq]
   rw [BitVec.extractLsb'_ofInt_eq_ofInt (by omega)]
@@ -398,7 +398,7 @@ theorem divuw_eq (rs2_val : BitVec 64) (rs1_val : BitVec 64) :
     SailRV64.divw rs1_val rs2_val True = divuw rs1_val rs2_val := by
   simp only [SailRV64.divw, LeanRV64D.Functions.sign_extend, Sail.BitVec.signExtend,
     LeanRV64D.Functions.to_bits_truncate, Sail.get_slice_int, Nat.reduceAdd,
-    LeanRV64D.Functions.not, decide_true, Bool.not_true, ↓reduceIte, Sail.BitVec.extractLsb,
+    LeanRV64D.not, decide_true, Bool.not_true, ↓reduceIte, Sail.BitVec.extractLsb,
     beq_iff_eq, Int.natCast_eq_zero, ge_iff_le, Bool.false_and, Bool.false_eq_true, divuw,
     BitVec.udiv_eq]
   rw [BitVec.extractLsb'_ofInt_eq_ofInt (by omega)]
@@ -720,7 +720,7 @@ theorem zbb_orcb_eq (rs1_val : BitVec 64) :
 theorem zbb_rev8_eq (rs1_val : BitVec 64) :
     SailRV64.zbb_rev8 rs1_val = rev8 rs1_val := by
   simp only [SailRV64.zbb_rev8, LeanRV64D.Functions.rev8, Id.run, forIn, forIn', IntRange.forIn',
-    bind_pure, Sail.BitVec.length]
+    bind_pure, pure_bind, Sail.BitVec.length]
   iterate 8 rw [IntRange.forIn'_loop_id_mem (h := by simp [Membership.mem])]
   rw [IntRange.forIn'_loop_id_not_mem (h := by simp [Membership.mem])]
   simp [Sail.BitVec.updateSubrange, Sail.BitVec.updateSubrange', Sail.BitVec.extractLsb,
@@ -841,7 +841,7 @@ theorem zbkb_rtype_packw_eq (rs2_val : BitVec 64) (rs1_val : BitVec 64) :
 theorem reverse_bits_eq (b : BitVec 8) :
     LeanRV64D.Functions.reverse_bits b = revByte b := by
   simp only [LeanRV64D.Functions.reverse_bits, Id.run, forIn, forIn', IntRange.forIn', bind_pure,
-    Sail.BitVec.length]
+    pure_bind, Sail.BitVec.length]
   iterate 8 rw [IntRange.forIn'_loop_id_mem (h := by simp [Membership.mem])]
   rw [IntRange.forIn'_loop_id_not_mem (h := by simp [Membership.mem])]
   simp [Sail.BitVec.update, Sail.BitVec.access, Sail.BitVec.updateSubrange',
@@ -851,7 +851,7 @@ theorem reverse_bits_eq (b : BitVec 8) :
 theorem zbkb_brev8_eq (rs1_val : BitVec 64) :
     SailRV64.zbkb_brev8 rs1_val = brev8 rs1_val := by
   simp only [SailRV64.zbkb_brev8, LeanRV64D.Functions.brev8, Id.run, forIn, forIn', IntRange.forIn',
-    bind_pure, Sail.BitVec.length]
+    bind_pure, pure_bind, Sail.BitVec.length]
   iterate 8 rw [IntRange.forIn'_loop_id_mem (h := by simp [Membership.mem])]
   rw [IntRange.forIn'_loop_id_not_mem (h := by simp [Membership.mem])]
   simp [Sail.BitVec.updateSubrange, Sail.BitVec.updateSubrange', Sail.BitVec.extractLsb,

@@ -10,4 +10,4 @@ name = "RISCV"
 [[require]]
 name = "LeanRV64D"
 git = "https://github.com/hecmas/sail-riscv-zisk-lean"
-rev = "e13e3d46325410167ede4301b4467f5c9d302e7d"
+rev = "1bdd4dffd130e7ad859015982857933d2dbb8d39"
